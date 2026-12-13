@@ -5,7 +5,7 @@
  *
  *  - pattern    (recommended) a template you register and get approved in the
  *               IPPanel panel, e.g.
- *                 "هشدار: ترافیک باقیمانده سرور %server% به %remaining% گیگابایت رسید."
+ *                 "ترافیک سرور %server% در حال اتمام است، شارژش کن"
  *               Only the values travel; delivery is reliable even to numbers that
  *               block advertising SMS. One recipient per request.
  *  - webservice plain text from your line. No approval needed, but service lines
@@ -112,8 +112,10 @@ export class IpPanelSms {
       return;
     }
 
-    const params = { [this.remainingParam]: String(values.remaining) };
+    // Only the placeholders the pattern has: IPPanel checks them against it.
+    const params = {};
     if (this.serverParam) params[this.serverParam] = String(values.server);
+    if (this.remainingParam) params[this.remainingParam] = String(values.remaining);
     // The pattern endpoint takes exactly one recipient per request.
     for (const recipient of this.recipients) {
       await post(this.apiKey, {

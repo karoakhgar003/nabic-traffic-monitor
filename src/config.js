@@ -45,8 +45,10 @@ export function loadConfig() {
       apiKey: env("IPPANEL_API_KEY"),
       fromNumber: env("IPPANEL_FROM_NUMBER"),
       patternCode: env("IPPANEL_PATTERN_CODE"),
-      patternRemainingParam: env("IPPANEL_PATTERN_PARAM", "remaining"),
-      patternServerParam: env("IPPANEL_PATTERN_SERVER_PARAM"),
+      // Defaults fit the pattern "ترافیک سرور %server% در حال اتمام است، شارژش کن":
+      // a server placeholder and no remaining-traffic one.
+      patternRemainingParam: env("IPPANEL_PATTERN_PARAM", ""),
+      patternServerParam: env("IPPANEL_PATTERN_SERVER_PARAM", "server"),
       recipients: list("ALERT_SMS_TO"),
     },
 

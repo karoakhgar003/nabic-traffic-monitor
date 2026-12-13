@@ -38,10 +38,10 @@ function makeNotifiers(cfg) {
 /** Text for one low-traffic alert. */
 function lowTrafficMessages(server, cfg) {
   const remaining = formatGb(server.remainingGb);
+  // Plain-text SMS (no pattern yet): same wording as the pattern, plus the GB left.
   const sms =
-    `هشدار ترافیک سرور ${server.name}\n` +
-    `باقیمانده: ${remaining} گیگابایت (کمتر از ${cfg.thresholdGb})\n` +
-    `لطفا ترافیک را شارژ کنید.`;
+    `ترافیک سرور ${server.name} در حال اتمام است، شارژش کن\n` +
+    `باقیمانده: ${remaining} گیگابایت`;
   const subject = `⚠️ Low VPS traffic: ${server.name} has ${remaining} GB left`;
   const details = [
     `Server: ${server.name}`,

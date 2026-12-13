@@ -114,15 +114,19 @@ still below 300 GB gets one more alert. Nothing else is lost.
 ## SMS pattern (optional, more reliable)
 
 By default the SMS is plain text from your line. To make delivery reliable,
-create a pattern in the IPPanel panel, for example:
+create a pattern in the IPPanel panel with this text, and one variable named
+`server` of type **string** (the value is an IP, so it has dots):
 
 ```
-هشدار ترافیک سرور %server%: باقیمانده %remaining% گیگابایت. لطفا شارژ کنید.
+ترافیک سرور %server% در حال اتمام است، شارژش کن
 ```
 
-Once IPPanel approves it, set `IPPANEL_PATTERN_CODE` to its code. If your
-placeholder names differ, set `IPPANEL_PATTERN_PARAM` (default `remaining`) and
-`IPPANEL_PATTERN_SERVER_PARAM` (default `server`; empty if there is none).
+Once IPPanel approves it, add `IPPANEL_PATTERN_CODE` with its code to the
+app's environment variables. Nothing else is needed for this pattern.
+
+A different pattern: if it also shows the GB left as `%remaining%`, set
+`IPPANEL_PATTERN_PARAM=remaining` (string type, since values look like
+`287.5`); if it has no `%server%`, set `IPPANEL_PATTERN_SERVER_PARAM` to empty.
 
 ## Files
 
