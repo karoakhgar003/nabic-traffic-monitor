@@ -72,7 +72,8 @@ export function loadConfig() {
 /** Which channels have enough settings to be used. */
 export function enabledChannels(cfg) {
   return {
-    sms: Boolean(cfg.sms.apiKey && cfg.sms.fromNumber && cfg.sms.recipients.length),
+    // The sender line is optional: IpPanelSms looks it up from the key.
+    sms: Boolean(cfg.sms.apiKey && cfg.sms.recipients.length),
     email: Boolean(cfg.email.host && cfg.email.to),
   };
 }

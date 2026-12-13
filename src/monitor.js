@@ -35,6 +35,22 @@ function makeNotifiers(cfg) {
   };
 }
 
+/** "line +983000…", saying whether it was found on the account or set by hand. */
+async function smsLineNote(sms) {
+  try {
+    const { line, all } = await sms.senderLine();
+    if (!all) return `line ${line} (IPPANEL_FROM_NUMBER)`;
+    const others = all.slice(1);
+    return (
+      `line ${line} (found on your IPPanel account` +
+      (others.length ? `; other lines: ${others.join(", ")}. Set IPPANEL_FROM_NUMBER to use one of them` : "") +
+      ")"
+    );
+  } catch (e) {
+    return `line lookup FAILED: ${e.message}`;
+  }
+}
+
 /** Text for one low-traffic alert. */
 function lowTrafficMessages(server, cfg) {
   const remaining = formatGb(server.remainingGb);
@@ -214,6 +230,7 @@ async function main() {
           .filter(Boolean)
           .join(" and ") || "nobody")
     );
+    if (notifiers.sms) console.log(`SMS ${await smsLineNote(notifiers.sms)}`);
     if (!on.sms && !on.email) {
       console.error("No SMS or email is configured: set the IPPANEL_* and/or SMTP_* settings.");
       process.exitCode = 3;
@@ -222,12 +239,12 @@ async function main() {
   }
 
   if (args.has("--test-sms")) {
-    if (!notifiers.sms) throw new Error("SMS not configured: set IPPANEL_API_KEY, IPPANEL_FROM_NUMBER and ALERT_SMS_TO");
+    if (!notifiers.sms) throw new Error("SMS not configured: set IPPANEL_API_KEY and ALERT_SMS_TO");
     await notifiers.sms.send({
       text: "تست مانیتور ترافیک نابیک: پیامک‌ها درست کار می‌کنند.",
       values: { remaining: "123", server: "test" },
     });
-    log(`test SMS sent (${notifiers.sms.mode}) to ${cfg.sms.recipients.join(", ")}`);
+    log(`test SMS sent (${notifiers.sms.mode}) to ${cfg.sms.recipients.join(", ")} from ${await smsLineNote(notifiers.sms)}`);
     return;
   }
 
@@ -246,6 +263,7 @@ async function main() {
     `threshold ${cfg.thresholdGb} GB · sms ${on.sms ? `${notifiers.sms.mode} to ${cfg.sms.recipients.join(", ")}` : "off"}` +
       ` · email ${on.email ? `to ${cfg.email.to}` : "off"}`
   );
+  if (notifiers.sms) log(`SMS ${await smsLineNote(notifiers.sms)}`);
   if (!on.sms && !on.email) {
     log("WARNING: no SMS or email is configured, so alerts will reach nobody. Set the IPPANEL_* and/or SMTP_* variables.");
   }

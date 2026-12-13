@@ -29,16 +29,18 @@ No passwords are in the code; they go into Hamravesh in step 4.
 
 ### 2. Get your IPPanel values
 
-IPPanel is the SMS service your AI Aggregator and Melkdooni already use. The
-monitor needs two things from your IPPanel account:
+IPPanel ([ippanel.com](https://ippanel.com)) is the SMS service your AI
+Aggregator uses for its login codes. The monitor needs:
 
-- `IPPANEL_API_KEY`: an Access Key, from the IPPanel panel → Developers
-  (توسعه‌دهندگان) → Access Keys.
-- `IPPANEL_FROM_NUMBER`: one of your sender lines, e.g. `+983000xxxx`.
+- `IPPANEL_API_KEY` (required): an Access Key, from the IPPanel panel →
+  Developers (توسعه‌دهندگان) → Access Keys. Or copy it from the AI
+  Aggregator server's `.env.production`.
+- `IPPANEL_FROM_NUMBER` (optional): the sender line. Leave it empty and the
+  monitor uses the first line on your account; its log says which one, and
+  lists any others.
 
-Melkdooni's app on Darkube already has both in its environment variables; you
-can copy them from there. **Don't** copy its `IPPANEL_PATTERN_CODE`: that pattern
-is the login-code message.
+**Don't** copy the AI Aggregator's `IPPANEL_PATTERN_CODE`: that pattern is the
+login-code message.
 
 ### 3. Get a Gmail App Password
 
@@ -67,7 +69,7 @@ variables section:
 |---|---|
 | `NABIC_USERNAME`, `NABIC_PASSWORD` | your monitoring panel login (already filled in) |
 | `ALERT_SMS_TO` | the mobile that gets the SMS (filled in with your panel number; change if needed) |
-| `IPPANEL_API_KEY`, `IPPANEL_FROM_NUMBER` | from step 2 |
+| `IPPANEL_API_KEY` | from step 2 (`IPPANEL_FROM_NUMBER` can stay empty) |
 | `SMTP_USER` | the Gmail address that sends the alert |
 | `SMTP_PASS` | the App Password from step 3 |
 | `ALERT_EMAIL_TO` | where the alert email goes (can be the same Gmail) |
@@ -95,8 +97,8 @@ node src/monitor.js --test-email
 You should get a test SMS and a test email. Each command prints the exact
 error if not.
 
-- *SMS says the sender line is invalid*: `IPPANEL_FROM_NUMBER` must be a line
-  on your own account.
+- *SMS says the sender line is invalid*: leave `IPPANEL_FROM_NUMBER` empty, or
+  set it to one of the lines the log lists.
 - *SMS accepted but never arrives*: plain-text SMS can be filtered; use a
   pattern (below).
 - *Email times out*: Hamravesh is inside Iran, and Gmail's mail servers can
