@@ -35,9 +35,12 @@ Aggregator uses for its login codes. The monitor needs:
 - `IPPANEL_API_KEY` (required): an Access Key, from the IPPanel panel →
   Developers (توسعه‌دهندگان) → Access Keys. Or copy it from the AI
   Aggregator server's `.env.production`.
-- `IPPANEL_FROM_NUMBER` (optional): the sender line. Leave it empty and the
-  monitor uses the first line on your account; its log says which one, and
-  lists any others.
+- `IPPANEL_FROM_NUMBER`: the line the SMS is sent from. Use the same one as
+  the AI Aggregator's `IPPANEL_FROM_NUMBER` (in its server's
+  `.env.production`). IPPanel's line list also holds shared public lines your
+  account may not be allowed to use, so the monitor only fills this in by itself
+  when the account has exactly one line; otherwise its log says
+  `SMS NOT READY` and lists the lines.
 
 **Don't** copy the AI Aggregator's `IPPANEL_PATTERN_CODE`: that pattern is the
 login-code message.

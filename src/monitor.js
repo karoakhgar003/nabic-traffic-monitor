@@ -39,15 +39,9 @@ function makeNotifiers(cfg) {
 async function smsLineNote(sms) {
   try {
     const { line, all } = await sms.senderLine();
-    if (!all) return `line ${line} (IPPANEL_FROM_NUMBER)`;
-    const others = all.slice(1);
-    return (
-      `line ${line} (found on your IPPanel account` +
-      (others.length ? `; other lines: ${others.join(", ")}. Set IPPANEL_FROM_NUMBER to use one of them` : "") +
-      ")"
-    );
+    return all ? `line ${line} (the only line on your IPPanel account)` : `line ${line} (IPPANEL_FROM_NUMBER)`;
   } catch (e) {
-    return `line lookup FAILED: ${e.message}`;
+    return `NOT READY, alerts by SMS will fail: ${e.message}`;
   }
 }
 

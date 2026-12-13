@@ -33,15 +33,21 @@ export function toE164(input) {
   return /^09\d{9}$/.test(digits) ? `+98${digits.slice(1)}` : null;
 }
 
-/** A line number: E.164 as given, or a domestic line like 3000505 / 983000505. */
+/**
+ * A line number as E.164 (+98…), from "+983000505", "983000505", "03000505" or
+ * "3000505". Null when there is no real number in it: IPPanel's line list has
+ * entries that are only a prefix or a name.
+ */
 function senderLine(input) {
-  const s = String(input)
+  const s = String(input ?? "")
     .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
     .replace(/[^\d+]/g, "");
-  if (s.startsWith("+")) return s;
-  if (s.startsWith("98")) return `+${s}`;
-  if (s.startsWith("0")) return `+98${s.slice(1)}`;
-  return `+98${s}`;
+  let line;
+  if (s.startsWith("+")) line = s;
+  else if (s.startsWith("98")) line = `+${s}`;
+  else if (s.startsWith("0")) line = `+98${s.slice(1)}`;
+  else line = `+98${s}`;
+  return /^\+98\d{4,}$/.test(line) ? line : null;
 }
 
 /** One Edge API call; returns `data`, or throws with IPPanel's own reason. */
@@ -89,8 +95,11 @@ async function call(apiKey, url, body) {
 export class IpPanelSms {
   constructor(cfg) {
     this.apiKey = cfg.apiKey;
-    this.from = cfg.fromNumber ? senderLine(cfg.fromNumber) : null;
-    this.fromWasLookedUp = false;
+    this.from = null;
+    if (cfg.fromNumber) {
+      this.from = senderLine(cfg.fromNumber);
+      if (!this.from) throw new Error(`IPPANEL_FROM_NUMBER is not a line number: "${cfg.fromNumber}"`);
+    }
     this.patternCode = cfg.patternCode;
     this.remainingParam = cfg.patternRemainingParam;
     this.serverParam = cfg.patternServerParam;
@@ -106,21 +115,31 @@ export class IpPanelSms {
   }
 
   /**
-   * The sender line: IPPANEL_FROM_NUMBER, or else the first line on the
-   * account. Returns { line, all } so callers can say which one is used.
+   * The sender line: IPPANEL_FROM_NUMBER, or else the account's only line.
+   * IPPanel's list can also hold shared public lines your account may not send
+   * from, so with several lines nothing is guessed: it throws and names them.
+   * Returns { line, all } so callers can say where the line came from.
    */
   async senderLine() {
     if (this.from) return { line: this.from, all: null };
     const data = await call(this.apiKey, NUMBERS_URL);
-    const all = (Array.isArray(data) ? data : [])
-      .map((n) => n?.number)
-      .filter(Boolean)
-      .map(senderLine);
+    const all = [
+      ...new Set(
+        (Array.isArray(data) ? data : [])
+          .map((n) => senderLine(n?.number))
+          .filter(Boolean)
+      ),
+    ];
     if (!all.length) {
-      throw new Error("Your IPPanel account has no sender line. Buy or activate one in the IPPanel panel.");
+      throw new Error("IPPanel lists no sender line for this key. Set IPPANEL_FROM_NUMBER to your line.");
+    }
+    if (all.length > 1) {
+      throw new Error(
+        `IPPanel lists ${all.length} lines (${all.join(", ")}), so the monitor won't guess. ` +
+          `Set IPPANEL_FROM_NUMBER to the line you send from, e.g. the AI Aggregator's IPPANEL_FROM_NUMBER.`
+      );
     }
     this.from = all[0];
-    this.fromWasLookedUp = true;
     return { line: this.from, all };
   }
 
