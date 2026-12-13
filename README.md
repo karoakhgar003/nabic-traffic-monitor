@@ -61,9 +61,11 @@ In the Hamravesh console, create an app → **Git source** → GitHub:
 | Plan | the smallest: 128 MB RAM, 100 millicores CPU, 1 replica |
 | Disk | none needed |
 
-**Environment variables:** open `hamravesh-env.json` in this folder (it is not
-in git), fill in the empty values, and paste it into the app's environment
-variables section:
+**Environment variables:** your settings are in `.env` in this folder (it is
+not in git; `.env.example` lists every option). Add each line to the app's
+environment variables section: the name is left of the first `=`, the value is
+everything after it. If Darkube's bulk paste takes `NAME=value` lines, paste
+the whole file. The variables are:
 
 | Variable | What |
 |---|---|
